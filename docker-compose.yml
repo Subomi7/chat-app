@@ -1,0 +1,41 @@
+services:
+  app1:
+    build: .
+    env_file:
+      - .env
+    environment:
+      - PORT=3001
+    networks: [web]
+
+  app2:
+    build: .
+    env_file:
+      - .env
+    environment:
+      - PORT=3002
+    networks: [web]
+
+  app3:
+    build: .
+    env_file:
+      - .env
+    environment:
+      - PORT=3003
+    networks: [web]
+
+  traefik:
+    image: traefik:v3.0
+    command:
+      - '--api.insecure=true'
+      - '--providers.docker=true'
+      - '--entrypoints.web.address=:80'
+    ports:
+      - '80:80'
+      - '8080:8080'
+    networks: [web]
+    volumes:
+      - '/var/run/docker.sock:/var/run/docker.sock:ro'
+
+networks:
+  web:
+    driver: bridge
